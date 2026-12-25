@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16213a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="switch">
+<title>switch tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='%23d8433b'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#16213a;--paper:#f4f1ea;--card:#fff;--line:#ded8cb;--dim:#666b78;--red:#c4342d;--green:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #6f93e8;outline-offset:2px}
+header{background:var(--ink);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 18px}
+.in,main{max-width:600px;margin:auto}
+main{padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}
+header p{margin:4px 0 0;color:#c9d1e4}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.facts small{display:block;color:#aab5cf}.facts b{font-size:19px;overflow-wrap:anywhere}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.dim{color:var(--dim);font-size:14px}
+input,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid #aaa798;border-radius:10px;background:#fff}
+.main{display:block;width:100%;background:var(--red);color:#fff;font-weight:700;border-radius:12px;min-height:52px;padding:10px}
+.alt{border:1px solid #aaa798;border-radius:10px;padding:8px 13px;background:#fff}
+.on{background:var(--ink)!important;color:#fff;border-color:var(--ink)}
+.wide{width:100%;margin-top:10px}
+.p{padding:11px 0;border-top:1px solid var(--line)}.p:first-of-type{border-top:0}
+.rank{width:26px;font-weight:700;color:var(--dim)}
+.tot{font-size:27px;font-weight:750;font-variant-numeric:tabular-nums}
+.lead .rank,.lead .tot{color:var(--green)}
+.tag{font-size:12px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+.step{display:flex;align-items:center;gap:14px}.step button{width:48px;font-size:22px}.step b{font-size:26px;min-width:34px;text-align:center}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.keys button{border:1px solid #aaa798;border-radius:8px;font-weight:700;background:#fff}
+.keys .t{color:var(--red);border-color:var(--red)}
+.held{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.held button{background:#ece7db;border-radius:8px;padding:0 13px}
+.pts{width:86px;text-align:center;font-weight:700}
+.err{color:var(--red);font-weight:600;margin:10px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:14px}
+.o{color:var(--green);font-weight:700}
+.link{color:#2850a7;text-decoration:underline;padding:0 6px 0 0}
+.msg{max-width:88%;width:fit-content;padding:10px 14px;border-radius:14px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line)}
+.msg.me{margin-left:auto;background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+nav .in{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav button{border-radius:10px;font-weight:650}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650}
+summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"\2212"}
+label{display:block;margin:8px 0 4px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="in" id="head"></div></header>
+<main id="app"></main>
+<nav id="nav" hidden><div class="in">
+<button data-a="tab" data-v="score">score</button><button data-a="tab" data-v="rounds">rounds</button><button data-a="tab" data-v="chat">ask</button>
+</div></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const TR=['J','A','8','2'],CARDS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let G=load('switch_game',null),H=load('switch_history',[]);
+let su=Object.assign({players:[],start:7,back:false,trump:20,face:10,first:0,notes:''},load('switch_setup',{}));
+let tab='score',D=null,err='',chat=[];
+
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const deals=g=>{const d=[];for(let i=g.start;i>0;i--)d.push(i);if(g.back)for(let i=2;i<=g.start;i++)d.push(i);return d};
+const dealer=(g,r)=>g.players[(g.first+r)%g.players.length];
+const over=g=>g.rounds.length>=deals(g).length;
+const cardVal=(g,c)=>TR.includes(c)?g.trump:'QK'.includes(c)?g.face:+c;
+
+function stats(g){
+  const n=g.players.length,tot=Array(n).fill(0),cum=[],leaders=[];
+  g.rounds.forEach(r=>{r.pts.forEach((p,i)=>tot[i]+=p);cum.push([...tot]);const m=Math.min(...tot);leaders.push(tot.map((t,i)=>t===m?i:-1).filter(i=>i>=0))});
+  const order=tot.map((_,i)=>i).sort((a,b)=>tot[a]-tot[b]),rank=tot.map(t=>1+tot.filter(x=>x<t).length);
+  const outs=tot.map((_,i)=>g.rounds.filter(r=>r.out===i).length);
+  let changes=0,sole=null;leaders.forEach(l=>{if(l.length===1){if(sole!==null&&sole!==l[0])changes++;sole=l[0]}});
+  let big={v:-1,who:[]};g.rounds.forEach((r,ri)=>r.pts.forEach((p,i)=>{if(p>big.v)big={v:p,who:[[i,ri]]};else if(p===big.v)big.who.push([i,ri])}));
+  const streak=tot.map((_,i)=>{let b=0,c=0;g.rounds.forEach(r=>{c=r.out===i?c+1:0;b=Math.max(b,c)});return b});
+  return{tot,cum,leaders,order,rank,outs,changes,big,streak,min:Math.min(...tot),max:Math.max(...tot)};
+}
+function save(){
+  put('switch_game',G);
+  if(G){H=H.filter(h=>h.id!==G.id);if(over(G))H.unshift(G);put('switch_history',H)}
+}
+
+/* ---------- questions ---------- */
+const norm=s=>(' '+s.toLowerCase().replace(/['’]s\b/g,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ')+' ').replace(/ +/g,' ');
+function debrief(g){
+  if(!g.rounds.length)return'nothing to debrief yet. score a round first.';
+  const s=stats(g),N=g.players,done=over(g),w=s.leaders[s.leaders.length-1],o=[];
+  const second=s.order.find(i=>!w.includes(i));
+  if(w.length>1)o.push(`${done?'final result':'so far'}: ${list(w.map(i=>N[i]))} tied on ${s.min}.`);
+  else o.push(`${done?'winner':'leading so far'}: ${N[w[0]]} with ${s.min}, ${pl(s.tot[second]-s.min,'point')} ahead of ${list(s.order.filter(i=>s.tot[i]===s.tot[second]).map(i=>N[i]))}.`);
+  if(w.length===1){
+    let r=g.rounds.length-1;while(r>0&&s.leaders[r-1].includes(w[0]))r--;
+    o.push(r===0?`turning point: none. ${N[w[0]]} was never behind after any round.`:`turning point: round ${r+1}, when ${N[w[0]]} got to the front and was never behind again.`);
+    let gap=0,at=0;s.cum.forEach((c,i)=>{const d=c[w[0]]-Math.min(...c);if(d>gap){gap=d;at=i}});
+    if(gap)o.push(`comeback: ${N[w[0]]} was ${pl(gap,'point')} back after round ${at+1}.`);
+  }
+  o.push(`biggest hit: ${list(s.big.who.map(([i,r])=>`${N[i]} in round ${r+1}`))}, ${pl(s.big.v,'point')}.`);
+  const mo=Math.max(...s.outs);o.push(`went out most: ${list(N.filter((_,i)=>s.outs[i]===mo))}, ${pl(mo,'time')}.`);
+  o.push(`lead changes: ${s.changes}.`);
+  if(s.max>s.min)o.push(`last place: ${list(N.filter((_,i)=>s.tot[i]===s.max))} with ${s.max}.`);
+  return o.join('\n');
+}
+function answer(q){
+  const g=G,N=g.players,t=norm(q),s=g.rounds.length?stats(g):null,R=g.rounds.length,ds=deals(g),left=ds.length-R,done=left<=0;
+  const m=N.map((n,i)=>i).filter(i=>{const x=norm(N[i]).trim();return x&&(t.includes(' '+x+' ')||t.includes(' '+x+'s '))});
+  const is=r=>r.test(t);
+  const board=()=>s.order.map(i=>`${s.rank[i]}. ${N[i]}: ${s.tot[i]}`).join('\n');
+  const roundText=r=>`round ${r+1} (${pl(ds[r],'card')}, ${dealer(g,r)} dealt): ${N[g.rounds[r].out]} went out. ${N.map((n,i)=>i===g.rounds[r].out?null:`${n} took ${g.rounds[r].pts[i]}`).filter(Boolean).join(', ')}.`;
+  const lead=()=>{const w=s.order.filter(i=>s.tot[i]===s.min);if(w.length>1)return`${list(w.map(i=>N[i]))} ${done?'tied for the win':'are tied for the lead'} on ${s.min}.`;const x=s.order[1];return`${N[w[0]]} ${done?'won':'is winning'} with ${s.min}, ${pl(s.tot[x]-s.min,'point')} ahead of ${N[x]}. lowest total wins.`};
+  const person=i=>`${N[i]} is ${s.tot[i]===s.min?(s.tot.filter(x=>x===s.min).length>1?'tied for first':'in first'):'number '+s.rank[i]+' of '+N.length} with ${s.tot[i]}${s.tot[i]>s.min?`, ${s.tot[i]-s.min} behind first`:''}. went out ${pl(s.outs[i],'time')}, averaging ${(s.tot[i]/R).toFixed(1)} points a round. worst round: ${Math.max(...g.rounds.map(r=>r.pts[i]))}.`;
+
+  if(is(/ (worth|values?|trumps?|rules?|powers?) | what (does|do) (a|an|the)? ?(jack|ace|eight|two|queen|king|8|2)s? /))
+    return`jack, ace, 8 and 2 are trump cards, ${g.trump} points each. queens and kings are ${g.face}. everything else is its number. whoever goes out scores 0, and the lowest total wins.\n${g.notes?'your house rules: '+g.notes:'no house rules were saved for this game, so i can\'t say what each trump card does when it\'s played.'}`;
+  if(is(/ (all time|records?|history|past games|ever) /)){
+    if(!H.length)return'no finished games saved on this device yet.';
+    return'wins on this device ('+pl(H.length,'finished game')+'):\n'+wins().map(([n,w,p])=>`${n}: ${w} of ${p}`).join('\n')}
+  if(is(/ (dealer|dealing|deals?|dealt) /)&&!is(/ round \d+ /)){
+    if(done)return'the game is over, so nobody deals next.';
+    if(m.length===1){for(let r=R;r<ds.length;r++)if(dealer(g,r)===N[m[0]])return`${N[m[0]]} deals ${r===R?'this round':'in round '+(r+1)}, ${pl(ds[r],'card')} each.`;return`${N[m[0]]} doesn't deal again this game.`}
+    return`${dealer(g,R)} deals round ${R+1}, ${pl(ds[R],'card')} each.${left>1?` ${dealer(g,R+1)} deals after that.`:''}`}
+  const rm=t.match(/ round (\d+) /);
+  if(rm){const r=+rm[1]-1;return r>=0&&r<R?roundText(r):`round ${rm[1]} hasn't been scored.`}
+  if(!s){
+    if(is(/ (left|remaining|rounds?|cards?) /))return`${pl(left,'round')} to play. round 1 is ${pl(ds[0],'card')} each.`;
+    return'no rounds are scored yet, so there\'s nothing to compare. you can ask who deals, how many rounds there are, or what cards are worth.'}
+  if(is(/ (debrief|recap|summary|summarize|turning point|awards?|what happened|how did it go) /)&&!is(/ last round /))return debrief(g);
+  if(m.length>=2){const [a,b]=m,d=s.tot[a]-s.tot[b];const ahead=g.rounds.filter(r=>r.pts[a]<r.pts[b]).length,beh=g.rounds.filter(r=>r.pts[a]>r.pts[b]).length;
+    return`${N[a]} has ${s.tot[a]}, ${N[b]} has ${s.tot[b]}. ${d===0?'they\'re level':`${N[d<0?a:b]} is ahead by ${Math.abs(d)}`}. ${N[a]} had the lower score in ${pl(ahead,'round')}, ${N[b]} in ${beh}.`}
+  if(is(/ (catch|need|needs|still win|can win|behind|chance|gap|far) | can .* win /)){
+    if(done)return'the game is over. '+lead();
+    const one=i=>{const d=s.tot[i]-s.min;if(!d)return`${N[i]} is already ${s.leaders[R-1].length>1?'tied for first':'in first'}.`;return`${N[i]} is ${d} behind ${list(s.leaders[R-1].map(x=>N[x]))}. to pass, ${N[i]} has to take at least ${d+1} fewer points than first place over the last ${pl(left,'round')}, about ${((d+1)/left).toFixed(1)} a round.`};
+    return m.length?one(m[0]):s.order.map(one).join('\n')}
+  if(is(/ (last|previous) round | just happened /))return roundText(R-1);
+  if(is(/ (left|remaining) | how many (more )?(rounds|cards) | what round /))return done?'none, the game is over.':`${pl(left,'round')} left, including this one. round ${R+1} is ${pl(ds[R],'card')} each.`;
+  if(is(/ (streaks?|in a row|row) /)){const b=Math.max(...s.streak);return b<2?'nobody has gone out twice in a row.':`longest streak: ${list(N.filter((_,i)=>s.streak[i]===b))} went out ${b} rounds in a row.`}
+  if(is(/ (go|goes|gone|went|going) out | outs /)){if(m.length)return`${N[m[0]]} has gone out ${pl(s.outs[m[0]],'time')}.`;return'times going out:\n'+N.map((_,i)=>i).sort((a,b)=>s.outs[b]-s.outs[a]).map(i=>`${N[i]}: ${s.outs[i]}`).join('\n')}
+  if(is(/ lead (change|changes|changed) | changed hands /))return`the lead has changed hands ${pl(s.changes,'time')}.`;
+  if(is(/ comeback /))return debrief(g).split('\n').find(l=>l.startsWith('comeback'))||'no comeback to report. the current leader has never been behind, or first place is tied.';
+  if(is(/ (average|averaging|avg) /)&&!m.length)return'average points a round:\n'+s.order.map(i=>`${N[i]}: ${(s.tot[i]/R).toFixed(1)}`).join('\n');
+  if(m.length)return person(m[0]);
+  if(is(/ (worst|biggest|highest) /))return`biggest round so far: ${pl(s.big.v,'point')}, ${list(s.big.who.map(([i,r])=>`${N[i]} in round ${r+1}`))}.`;
+  if(is(/ (losing|loser|last|lost) /))return s.max===s.min?'everyone is level.':`${list(N.filter((_,i)=>s.tot[i]===s.max))} ${done?'finished':'is'} last with ${s.max}, ${s.max-s.min} behind first.`;
+  if(is(/ (winning|winner|won|win|leading|leader|lead|ahead|first|best) /))return lead();
+  if(is(/ (score|scores|standings|board|scoreboard|points|totals?|rank|ranking|everyone) /))return board();
+  return'i can\'t answer that one. i know the scores, who went out, who deals, any single round, how far behind someone is, two players compared, streaks, card values, past wins, and the full debrief.';
+}
+function wins(){const w={};H.forEach(g=>{const s=stats(g);g.players.forEach((n,i)=>{const k=n.toLowerCase();w[k]=w[k]||[n,0,0];w[k][2]++;if(s.tot[i]===s.min)w[k][1]++})});return Object.values(w).sort((a,b)=>b[1]-a[1]||a[2]-b[2])}
+
+/* ---------- screens ---------- */
+function setupView(){
+  $('#head').innerHTML='<h1>switch tracker</h1><p>set up the game, then score each round.</p>';
+  const p=su.players,cards=p.length*su.start;
+  return`<section class="box"><h2>who's playing?</h2>
+  <p class="dim" style="margin:0 0 8px">add everyone in seating order, so the deal passes correctly. tap "set dealer" to pick the first dealer.</p>
+  ${p.map((n,i)=>`<div class="row p"><div class="grow"><b>${esc(n)}</b></div><button class="alt ${su.first===i?'on':''}" data-a="first" data-i="${i}" aria-pressed="${su.first===i}">${su.first===i?'deals first':'set dealer'}</button><button class="alt" data-a="drop" data-i="${i}" aria-label="remove ${esc(n)}">&times;</button></div>`).join('')}
+  <form id="addf" class="row" style="margin-top:10px"><input id="name" class="grow" maxlength="16" placeholder="player name" aria-label="player name" autocomplete="off"><button class="alt">add</button></form></section>
+  <section class="box"><h2>how many cards do we start with?</h2>
+  <div class="step"><button class="alt" data-a="start" data-v="-1" aria-label="fewer cards">&minus;</button><b>${su.start}</b><button class="alt" data-a="start" data-v="1" aria-label="more cards">+</button><span class="dim">${pl(deals(su).length,'round')}</span></div>
+  <div class="chips"><button class="alt ${su.back?'':'on'}" data-a="back" data-v="0">down to 1</button><button class="alt ${su.back?'on':''}" data-a="back" data-v="1">down, then back up</button></div>
+  ${cards>=52?`<p class="dim">${p.length} players with ${su.start} cards is ${cards} cards, so you'll need a second deck.</p>`:''}
+  <details><summary>card values and house rules</summary>
+  <label for="trump">trump cards (jack, ace, 8, 2)</label><input id="trump" type="number" inputmode="numeric" min="0" value="${su.trump}">
+  <label for="face">queens and kings</label><input id="face" type="number" inputmode="numeric" min="0" value="${su.face}">
+  <label for="notes">what each trump card does (optional)</label><textarea id="notes" rows="3">${esc(su.notes)}</textarea></details></section>
+  ${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" data-a="begin">start game</button>
+  ${H.length?`<section class="box" style="margin-top:16px"><h2>past games</h2>${wins().map(([n,w,c])=>`<div class="row p"><div class="grow">${esc(n)}</div><span>${pl(w,'win')} in ${c}</span></div>`).join('')}</section>`:''}`;
+}
+function scoreView(){
+  const s=stats(G),R=G.rounds.length,done=over(G);
+  if(D)return entryView();
+  return`${done?`<section class="box"><h2>game over</h2><div style="white-space:pre-line">${esc(debrief(G))}</div><button class="alt wide" data-a="tab" data-v="chat">ask about the game</button></section>`:''}
+  <section class="box"><h2>${done?'final scores':'scoreboard'} <span class="dim">lowest wins</span></h2>
+  ${s.order.map(i=>`<div class="row p ${R&&s.rank[i]===1?'lead':''}"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind')+', last round '+G.rounds[R-1].pts[i]:'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>`).join('')}</section>
+  ${done?'<button class="main" data-a="new">new game</button>':`<button class="main" data-a="enter">score round ${R+1}</button>`}
+  ${R?'<button class="alt wide" data-a="undo">undo last round</button>':''}
+  ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}`;
+}
+function entryView(){
+  return`<section class="box"><h2>round ${D.r+1}: who went out?</h2><div class="chips">${G.players.map((n,i)=>`<button class="alt ${D.out===i?'on':''}" data-a="out" data-i="${i}" aria-pressed="${D.out===i}">${esc(n)}</button>`).join('')}</div></section>
+  ${D.out===null?'':`<section class="box"><h2>what was everyone else stuck with?</h2><p class="dim" style="margin:0">type the points, or tap "cards" and i'll add them up.</p>
+  ${G.players.map((n,i)=>i===D.out?'':`<div class="p"><div class="row"><b class="grow">${esc(n)}</b><button class="alt ${D.open===i?'on':''}" data-a="open" data-i="${i}" aria-expanded="${D.open===i}">cards</button><input class="pts" type="number" inputmode="numeric" min="0" data-p="${i}" value="${D.pts[i]}" aria-label="points for ${esc(n)}"></div>
+  ${D.open===i?`<div class="keys">${CARDS.map(c=>`<button class="${TR.includes(c)?'t':''}" data-a="card" data-i="${i}" data-v="${c}">${c}</button>`).join('')}</div>${D.cards[i].length?`<div class="held">${D.cards[i].map((c,k)=>`<button data-a="uncard" data-i="${i}" data-v="${k}" aria-label="remove ${c}">${c} &times;</button>`).join('')}</div>`:''}`:''}</div>`).join('')}</section>`}
+  ${err?`<p class="err" role="alert" style="margin-bottom:10px">${err}</p>`:''}<button class="main" data-a="saveround">save round</button><button class="alt wide" data-a="cancel">cancel</button>`;
+}
+function roundsView(){
+  const s=stats(G),ds=deals(G);
+  return`<section class="box"><h2>round by round</h2>${G.rounds.length?`<div class="scroll"><table><thead><tr><th>round</th><th>dealer</th>${G.players.map(n=>`<th>${esc(n)}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${G.rounds.map((r,k)=>`<tr><td>${k+1} <span class="dim">(${ds[k]})</span></td><td>${esc(dealer(G,k))}</td>${r.pts.map((p,i)=>`<td class="${r.out===i?'o':''}">${r.out===i?'out':p}</td>`).join('')}<td><button class="link" data-a="edit" data-i="${k}" aria-label="edit round ${k+1}">edit</button></td></tr>`).join('')}
+  <tr><td><b>total</b></td><td></td>${s.tot.map(x=>`<td><b>${x}</b></td>`).join('')}<td></td></tr></tbody></table></div><p class="dim">the number in brackets is cards dealt.</p>`:'<p class="dim">no rounds scored yet.</p>'}</section>
+  ${over(G)?'':`<section class="box"><h2>coming up</h2>${ds.slice(G.rounds.length).map((c,k)=>`<div class="row p"><span class="grow">round ${G.rounds.length+k+1}: ${pl(c,'card')}</span><span class="dim">${esc(dealer(G,G.rounds.length+k))} deals</span></div>`).join('')}</section>`}`;
+}
+function chatView(){
+  const worst=G.rounds.length?G.players[stats(G).order[G.players.length-1]]:G.players[0];
+  const qs=['who\'s winning?',`what does ${worst} need to catch up?`,'who\'s gone out the most?','who deals next?','biggest round?','debrief'];
+  return`<div id="log" aria-live="polite">${chat.length?'':'<p class="msg">ask me about this game. i only use the scores you\'ve entered.</p>'}${chat.map(c=>`<p class="msg ${c.me?'me':''}">${esc(c.x)}</p>`).join('')}</div>
+  <form id="askf" class="row"><input id="q" class="grow" placeholder="ask about the game" aria-label="your question" autocomplete="off"><button class="alt on">ask</button></form>
+  <div class="chips">${qs.map(q=>`<button class="alt" data-a="ask" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+}
+function render(){
+  $('#nav').hidden=!G;
+  if(!G){$('#app').innerHTML=setupView();return}
+  const R=G.rounds.length,ds=deals(G);
+  $('#head').innerHTML=over(G)?`<h1>game over</h1><p>${pl(R,'round')} played</p>`:`<h1>switch</h1><div class="facts"><div><small>round</small><b>${R+1} of ${ds.length}</b></div><div><small>deal</small><b>${pl(ds[R],'card')}</b></div><div><small>dealer</small><b>${esc(dealer(G,R))}</b></div></div>`;
+  document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===tab);b.setAttribute('aria-current',b.dataset.v===tab)});
+  $('#app').innerHTML=tab==='score'?scoreView():tab==='rounds'?roundsView():chatView();
+}
+function keepSetup(){['trump','face'].forEach(k=>{const e=$('#'+k);if(e&&e.value!==''&&+e.value>=0)su[k]=Math.round(+e.value)});if($('#notes'))su.notes=$('#notes').value.trim();put('switch_setup',su)}
+function addName(){const n=$('#name').value.trim().replace(/\s+/g,' ');err='';if(!n)return true;
+  if(su.players.some(x=>x.toLowerCase()===n.toLowerCase())){err='that name is already in the game.';return false}
+  if(su.players.length>=10){err='10 players is the most this holds.';return false}su.players.push(n);return true}
+function ask(q){chat.push({me:1,x:q},{x:answer(q)});render();const l=$('#log').lastElementChild;l.scrollIntoView({block:'center'})}
+const act={
+  first:(i)=>{su.first=i},drop:(i)=>{su.players.splice(i,1);if(su.first>i||su.first>=su.players.length)su.first=Math.max(0,su.first-1)},
+  start:(i,v)=>{su.start=Math.min(15,Math.max(1,su.start+ +v))},back:(i,v)=>{su.back=v==='1'},
+  begin:()=>{if(!addName())return;if(su.players.length<2){err='add at least 2 players.';return}
+    G={id:Date.now(),players:[...su.players],start:su.start,back:su.back,trump:su.trump,face:su.face,first:su.first,notes:su.notes,rounds:[]};put('switch_setup',su);chat=[];tab='score';D=null;save();scrollTo(0,0)},
+  tab:(i,v)=>{tab=v;scrollTo(0,0)},
+  enter:()=>{const n=G.players.length;D={r:G.rounds.length,out:null,pts:Array(n).fill(''),cards:G.players.map(()=>[]),open:null};scrollTo(0,0)},
+  edit:(i)=>{const r=G.rounds[i];D={r:i,out:r.out,pts:r.pts.map((p,k)=>k===r.out?'':p),cards:G.players.map(()=>[]),open:null};tab='score';scrollTo(0,0)},
+  out:(i)=>{D.out=i;if(D.open===i)D.open=null},open:(i)=>{D.open=D.open===i?null:i},
+  card:(i,v)=>{D.cards[i].push(v);sum(i)},uncard:(i,v)=>{D.cards[i].splice(+v,1);sum(i)},
+  cancel:()=>{D=null},
+  saveround:()=>{if(D.out===null){err='pick who went out.';return}
+    const pts=D.pts.map((p,i)=>i===D.out?0:p===''?NaN:+p),bad=pts.findIndex((p,i)=>i!==D.out&&!(Number.isInteger(p)&&p>0));
+    if(bad>=0){err=`${esc(G.players[bad])} needs a whole number above 0.`;return}
+    G.rounds[D.r]={out:D.out,pts};D=null;save();scrollTo(0,0)},
+  undo:()=>{if(confirm('remove the last round?')){G.rounds.pop();save()}},
+  new:()=>{if(over(G)||confirm('end this game? unfinished games are not saved.')){G=null;D=null;save();scrollTo(0,0)}},
+  ask:(i,v)=>ask(v)
+};
+function sum(i){D.pts[i]=D.cards[i].length?D.cards[i].reduce((a,c)=>a+cardVal(G,c),0):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(!G)keepSetup();err='';act[b.dataset.a](+b.dataset.i,b.dataset.v);if(!G)put('switch_setup',su);if(b.dataset.a!=='ask')render()});
+document.addEventListener('input',e=>{const p=e.target.dataset.p;if(p!==undefined&&D){D.pts[p]=e.target.value;D.cards[p]=[];const h=e.target.closest('.p').querySelector('.held');if(h)h.remove()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='addf'){keepSetup();addName();put('switch_setup',su);render();$('#name').focus()}
+  if(e.target.id==='askf'){const q=$('#q').value.trim();if(q){ask(q);$('#q').focus({preventScroll:true})}}});
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
