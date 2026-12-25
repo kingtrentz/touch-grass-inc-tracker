@@ -80,17 +80,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .link{color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
 .fit .link{min-width:40px;text-align:left;font-weight:700}
 .dl{box-shadow:inset 0 -3px var(--dim)}
-.rs{margin:12px 0 0;font-variant-numeric:tabular-nums}
-.rsA{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
-.rsA span{background:var(--field);border-radius:10px;text-align:center;padding:4px 0 5px;font-size:16px;font-weight:650;line-height:1.2}
-.rsA small{display:block;font-size:11px;font-weight:400;color:var(--dim)}
-.rsA .o{background:var(--goodbg)}
-.rsB{display:flex;flex-wrap:wrap;gap:3px 15px;font:600 17px/1.4 var(--num);padding-left:40px}
-.B .lead .o{color:#5fdc9a}
-.rsC{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px}
-.rsC span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:58px;font-size:14px;font-weight:600;line-height:1.35}
-.rsC i{display:block;width:100%;background:var(--bar);border-radius:5px 5px 0 0;min-height:3px}
-.rsC .o i{background:var(--good)}
 .msg{max-width:88%;width:fit-content;padding:11px 15px;border-radius:20px 20px 20px 6px;margin:0 0 10px;white-space:pre-line;overflow-wrap:anywhere;background:var(--panel)}
 .msg.me,.C .msg.me{margin-left:auto;background:var(--accent);color:#fff;border-radius:20px 20px 6px 20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -113,6 +102,26 @@ label{display:block;margin:8px 0 4px;font-size:14px}
 .seat.drag{z-index:2;box-shadow:0 8px 20px #0006;transition:none}
 .pickd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.pickd p{margin:0;flex:1 0 100%}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,background .15s}}
+.gaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;margin-top:3px;font-variant-numeric:tabular-nums}
+.gaps span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:37px;font-size:11px;font-weight:600;line-height:1.35}
+.gaps i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
+.gaps .o i{background:var(--good)}
+body{font-size:15px;--r:12px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{min-height:40px}input,textarea{font-size:16px;min-height:42px;padding:7px 12px;border-radius:10px}
+header{padding:calc(12px + env(safe-area-inset-top)) 18px 2px}main{padding:8px 14px}
+h1{font-size:25px}h2{font-size:16px;margin-bottom:8px}header p{margin-top:2px}.prog{margin:9px 0 2px}
+.box{padding:13px 14px;margin-bottom:9px}.p{padding:7px 0}.dim{font-size:13px}
+.board{margin-bottom:10px}.board .p{padding:8px 12px;margin-bottom:6px}
+.board .grow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.board .grow b{font-size:16px}
+.tag{margin-left:0;font-size:11px;padding:0 7px}.rank{width:22px;height:22px;font-size:12px}
+.row{gap:9px}.tot{font-size:25px}.lead .tot{font-size:29px}
+.main{min-height:46px;font-size:16px;border-radius:12px;padding:8px}.alt{border-radius:10px;padding:6px 12px}
+.wide{margin-top:7px}main>.wide{margin-top:0}.chips{gap:6px;margin:8px 0}
+.step button{width:44px}.step b{font-size:25px}.keys{gap:5px}.pts{width:74px;font-size:16px}
+.fit th,.fit td{padding:3px 1px}.fit tr:last-child td{padding:8px 1px}.fit .link{min-height:36px}
+.msg{padding:8px 12px;margin-bottom:8px}
+nav{padding:0 14px calc(8px + env(safe-area-inset-bottom))}nav .in{max-width:290px;padding:4px}nav button{min-height:40px}
+.seat{height:40px;margin-top:-20px}.felt{inset:20px 40px}
 </style>
 </head>
 <body class="C">
@@ -224,9 +233,9 @@ function wins(){const w={};H.forEach(g=>{const s=stats(g);g.players.forEach((n,i
 let sel=null,draft='';
 function tableView(){
   const p=su.players,n=p.length;if(!n)return'';
-  const ry=[95,95,95,100,105,112,122,138,168,208,245][n],d=p[su.first];
-  return`<div class="table" style="height:${ry*2+50}px"><div class="felt"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></svg><b>${esc(d)}</b> deals first${n>1?`<br>then <b>${esc(p[(su.first+1)%n])}</b>`:''}</div></div>
-  ${p.map((m,i)=>{const t=2*Math.PI*i/n;return`<button class="seat ${i===su.first?'deal':''} ${i===sel?'sel':''}" data-a="seat" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(m)}, seat ${i+1} of ${n}${i===su.first?', deals first':''}" style="--f:${Math.max(10.5,Math.min(14,114/Math.max(...m.split(' ').map(w=>w.length)))).toFixed(1)}px;left:calc(50% - (50% - 38px)*${Math.sin(t).toFixed(4)});top:${(ry+25+ry*Math.cos(t)).toFixed(1)}px"><span>${esc(m)}</span></button>`}).join('')}</div>
+  const ry=[78,78,78,82,86,94,104,118,148,184,216][n],d=p[su.first];
+  return`<div class="table" style="height:${ry*2+44}px"><div class="felt"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/></svg><b>${esc(d)}</b> deals first${n>1?`<br>then <b>${esc(p[(su.first+1)%n])}</b>`:''}</div></div>
+  ${p.map((m,i)=>{const t=2*Math.PI*i/n;return`<button class="seat ${i===su.first?'deal':''} ${i===sel?'sel':''}" data-a="seat" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(m)}, seat ${i+1} of ${n}${i===su.first?', deals first':''}" style="--f:${Math.max(10.5,Math.min(14,114/Math.max(...m.split(' ').map(w=>w.length)))).toFixed(1)}px;left:calc(50% - (50% - 38px)*${Math.sin(t).toFixed(4)});top:${(ry+22+ry*Math.cos(t)).toFixed(1)}px"><span>${esc(m)}</span></button>`}).join('')}</div>
   ${sel===null?'':`<div class="pickd"><p class="dim">${n>1?`tap another seat to swap with ${esc(p[sel])}. `:''}a new name goes to their left.</p>${sel===su.first?'':`<button class="alt" data-a="first" data-i="${sel}">deals first</button>`}<button class="alt" data-a="drop" data-i="${sel}">remove</button><button class="alt" data-a="seat" data-i="${sel}">done</button></div>`}`;
 }
 function swap(a,b){const p=su.players;[p[a],p[b]]=[p[b],p[a]];su.first=su.first===a?b:su.first===b?a:su.first;sel=null}
@@ -248,18 +257,16 @@ function setupView(){
   ${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" data-a="begin">start game</button>
   ${H.length?`<section class="box" style="margin-top:16px"><h2>past games</h2>${wins().map(([n,w,c])=>`<div class="row p"><div class="grow">${esc(n)}</div><span>${pl(w,'win')} in ${c}</span></div>`).join('')}</section>`:''}`;
 }
-const LOOK='C';
-function perRound(i,max){
-  const c=G.rounds.map((r,k)=>{const o=r.out===i,v=o?'out':r.pts[i],a=`class="${o?'o':''}" aria-label="round ${k+1}: ${v}"`;
-    return LOOK==='B'?`<span ${a}>${v}</span>`:LOOK==='A'?`<span ${a}><small>r${k+1}</small>${v}</span>`:`<span ${a}>${v}<i style="height:${o?0:Math.round(r.pts[i]/max*34)}px"></i></span>`});
-  return`<div class="rs rs${LOOK}">${c.join('')}</div>`;
+function gapBars(i,s){
+  const gap=c=>c[i]-Math.min(...c),max=Math.max(1,...s.cum.map(c=>Math.max(...c)-Math.min(...c)));
+  return`<div class="gaps">${s.cum.map((c,k)=>{const g=gap(c);return`<span class="${g?'':'o'}" role="img" aria-label="after round ${k+1}: ${g?g+' behind':'in the lead'}">${g?'+'+g:'lead'}<i style="height:${Math.round(g/max*20)}px"></i></span>`}).join('')}</div>`;
 }
 function scoreView(){
   const s=stats(G),R=G.rounds.length,done=over(G);
   if(D)return entryView();
   return`${done?`<section class="box"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div><button class="alt wide" data-a="tab" data-v="chat">ask about the game</button></section>`:''}
-  <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">lowest wins</span></h2>
-  ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?perRound(i,s.big.v):''}</div>`).join('')}</section>
+  <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points behind the leader':'lowest wins'}</span></h2>
+  ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?gapBars(i,s):''}</div>`).join('')}</section>
   ${done?'<button class="main" data-a="new">new game</button>':`<button class="main" data-a="enter">score round ${R+1}</button>`}
   ${R?'<button class="alt wide" data-a="undo">undo last round</button>':''}
   ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}`;
