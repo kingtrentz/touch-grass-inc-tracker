@@ -258,16 +258,15 @@ function setupView(){
   ${err?`<p class="err" role="alert">${err}</p>`:''}<button class="main" data-a="begin">start game</button>
   ${H.length?`<section class="box" style="margin-top:16px"><h2>past games</h2>${wins().map(([n,w,c])=>`<div class="row p"><div class="grow">${esc(n)}</div><span>${pl(w,'win')} in ${c}</span></div>`).join('')}</section>`:''}`;
 }
-function gapBars(i,s){
-  const gap=c=>c[i]-Math.min(...c),max=Math.max(1,...s.cum.map(c=>Math.max(...c)-Math.min(...c)));
-  return`<div class="gaps">${s.cum.map((c,k)=>{const g=gap(c);return`<span class="${g?'':'o'}" role="img" aria-label="after round ${k+1}: ${g?g+' behind':'in the lead'}">${g?'+'+g:'lead'}<i style="height:${Math.round(g/max*20)}px"></i></span>`}).join('')}</div>`;
+function roundBars(i,s){
+  return`<div class="gaps">${G.rounds.map((r,k)=>{const o=r.out===i,p=r.pts[i];return`<span class="${o?'o':''}" role="img" aria-label="round ${k+1}: ${o?'went out':p}">${o?'out':p}<i style="height:${Math.round(p/Math.max(1,s.big.v)*20)}px"></i></span>`}).join('')}</div>`;
 }
 function scoreView(){
   const s=stats(G),R=G.rounds.length,done=over(G);
   if(D)return entryView();
   return`${done?`<section class="box"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div></section>`:''}
-  <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points behind the leader':'lowest wins'}</span></h2>
-  ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?gapBars(i,s):''}</div>`).join('')}</section>
+  <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points each round':'lowest wins'}</span></h2>
+  ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?roundBars(i,s):''}</div>`).join('')}</section>
   ${done?'<button class="main" data-a="new">new game</button>':`<button class="main" data-a="enter">score round ${R+1}</button>`}
   ${R?'<button class="alt wide" data-a="undo">undo last round</button>':''}
   ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}
