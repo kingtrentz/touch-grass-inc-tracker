@@ -16,7 +16,7 @@ body.B{--bg:#fff;--fg:#0b0c0f;--panel:#f4f5f7;--line:#e4e6ea;--dim:#616773;--acc
 body.C{--bg:#0d3b2c;--fg:#f7f4ea;--panel:#fffdf6;--line:#e2dccb;--dim:#5f6660;--accent:#c62f2b;--good:#0b7046;--goodbg:#dcefe2;--field:#fff;--sel:#17231d;--selfg:#fff;--leadbg:#fffdf6;--leadfg:#17231d;--bar:#c9c1ab;--err:#b3261e;--r:16px;--num:ui-serif,"New York",Georgia,serif;--nw:700;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-body.C{background:radial-gradient(700px 560px at 50% 0,#17604a,#0d3b2c) no-repeat #0d3b2c}
+body.C{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='152' fill='%23fff' fill-opacity='.075'%3E%3Cpath d='M12 2C5 8 2 11 2 15a4.6 4.6 0 0 0 8.6 2.3L9 22h6l-1.6-4.7A4.6 4.6 0 0 0 22 15c0-4-3-7-10-13z' transform='translate%2822 20%29 rotate%28-12 12 12%29 scale%281.25%29'/%3E%3Cpath d='M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7-10 13z' transform='translate%2898 22%29 rotate%2812 12 12%29 scale%281.25%29'/%3E%3Cpath d='M12 1l8 11-8 11-8-11z' transform='translate%2822 98%29 rotate%2812 12 12%29 scale%281.25%29'/%3E%3Cpath d='M12 2a4.8 4.8 0 0 0-4.1 7.3A4.8 4.8 0 1 0 10.700 16.500L9 22h6l-1.700-5.500A4.8 4.8 0 1 0 16.100 9.300 4.800 4.800 0 0 0 12 2z' transform='translate%2898 96%29 rotate%28-12 12 12%29 scale%281.25%29'/%3E%3C/svg%3E"),radial-gradient(700px 560px at 50% 0,#17604a,#0d3b2c) no-repeat #0d3b2c}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px}
 button:active{transform:scale(.97)}
@@ -102,6 +102,7 @@ label{display:block;margin:8px 0 4px;font-size:14px}
 .seat.drag{z-index:2;box-shadow:0 8px 20px #0006;transition:none}
 .pickd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.pickd p{margin:0;flex:1 0 100%}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,background .15s}}
+.C main>.askb{background:var(--panel);color:#17231d;opacity:1;margin-top:7px}
 .gaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;margin-top:3px;font-variant-numeric:tabular-nums}
 .gaps span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:37px;font-size:11px;font-weight:600;line-height:1.35}
 .gaps i{display:block;width:100%;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}
@@ -264,12 +265,13 @@ function gapBars(i,s){
 function scoreView(){
   const s=stats(G),R=G.rounds.length,done=over(G);
   if(D)return entryView();
-  return`${done?`<section class="box"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div><button class="alt wide" data-a="tab" data-v="chat">ask about the game</button></section>`:''}
+  return`${done?`<section class="box"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div></section>`:''}
   <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points behind the leader':'lowest wins'}</span></h2>
   ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?gapBars(i,s):''}</div>`).join('')}</section>
   ${done?'<button class="main" data-a="new">new game</button>':`<button class="main" data-a="enter">score round ${R+1}</button>`}
   ${R?'<button class="alt wide" data-a="undo">undo last round</button>':''}
-  ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}`;
+  ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}
+  ${done?'<button class="alt wide askb" data-a="tab" data-v="chat">ask about the game</button>':''}`;
 }
 function entryView(){
   return`<section class="box"><h2>round ${D.r+1}: who went out?</h2><div class="chips">${G.players.map((n,i)=>`<button class="alt ${D.out===i?'on':''}" data-a="out" data-i="${i}" aria-pressed="${D.out===i}">${esc(n)}</button>`).join('')}</div></section>
