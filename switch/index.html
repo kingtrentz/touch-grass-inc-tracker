@@ -102,6 +102,7 @@ label{display:block;margin:8px 0 4px;font-size:14px}
 .seat.drag{z-index:2;box-shadow:0 8px 20px #0006;transition:none}
 .pickd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.pickd p{margin:0;flex:1 0 100%}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,background .15s}}
+.recap{margin:8px 0 0}
 .C main>.askb{background:var(--panel);color:#17231d;opacity:1;margin-top:7px}
 .gaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;margin-top:3px;font-variant-numeric:tabular-nums}
 .gaps span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:37px;font-size:11px;font-weight:600;line-height:1.35}
@@ -264,12 +265,12 @@ function roundBars(i,s){
 function scoreView(){
   const s=stats(G),R=G.rounds.length,done=over(G);
   if(D)return entryView();
-  return`${done?`<section class="box"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div></section>`:''}
-  <section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points each round':'lowest wins'}</span></h2>
+  return`<section class="board"><h2>${done?'final scores':'scoreboard'} <span class="dim">${R?'bars: points each round':'lowest wins'}</span></h2>
   ${s.order.map(i=>`<div class="p ${R&&s.rank[i]===1?'lead':''}"><div class="row"><span class="rank">${R?s.rank[i]:''}</span><div class="grow"><b>${esc(G.players[i])}</b>${!done&&dealer(G,R)===G.players[i]?'<span class="tag">dealer</span>':''}<div class="dim">${R?(s.tot[i]===s.min?'first':(s.tot[i]-s.min)+' behind'):'no rounds yet'}</div></div><span class="tot">${s.tot[i]}</span></div>${R?roundBars(i,s):''}</div>`).join('')}</section>
   ${done?'<button class="main" data-a="new">new game</button>':`<button class="main" data-a="enter">score round ${R+1}</button>`}
   ${R?'<button class="alt wide" data-a="undo">undo last round</button>':''}
   ${done?'':'<button class="alt wide" data-a="new">end game and start over</button>'}
+  ${done?`<section class="box recap"><h2>recap</h2><div style="white-space:pre-line">${esc(debrief(G))}</div></section>`:''}
   ${done?'<button class="alt wide askb" data-a="tab" data-v="chat">ask about the game</button>':''}`;
 }
 function entryView(){
